@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AImpowerYou — Training Room</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;min-height:100vh;background:#f5f5f5;color:#222}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+.vi{display:block;font-size:.78em;color:#aaa;margin-top:2px;font-weight:400}
+
+/* HOME */
+#home-screen{background:linear-gradient(145deg,#fff5f0,#fff);align-items:center;justify-content:center;padding:24px}
+.home-card{background:#fff;border-radius:20px;padding:40px 34px;max-width:420px;width:100%;box-shadow:0 8px 40px rgba(255,100,0,.12);text-align:center;border:1px solid #ffe0cc}
+.logo{font-size:1.5rem;font-weight:800;color:#ff6600;margin-bottom:2px}
+.logo span{color:#222}
+.tagline{color:#aaa;font-size:.75rem;margin-bottom:18px}
+.divider{border:none;border-top:1px solid #f0f0f0;margin:14px 0}
+.session-title{font-size:1.05rem;color:#1a1a1a;font-weight:700;line-height:1.4;margin-bottom:22px}
+.inp{width:100%;padding:11px 14px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:.95rem;outline:none;font-family:inherit;transition:border .2s}
+.inp:focus{border-color:#ff6600}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;font-size:.9rem;font-weight:600;cursor:pointer;margin-top:10px;line-height:1.5}
+.btn-orange{background:linear-gradient(135deg,#ff6600,#ff9900);color:#fff}
+.btn-dark{background:#1a1a1a;color:#fff}
+.back-btn{background:none;border:none;color:#bbb;font-size:.8rem;cursor:pointer;margin-top:12px;display:block;width:100%;text-align:center;line-height:1.6}
+.err{color:#e74c3c;font-size:.82rem;margin-top:8px;min-height:18px;text-align:left}
+.agree-row{display:flex;align-items:flex-start;gap:10px;margin-top:14px;text-align:left;cursor:pointer}
+.agree-row input{margin-top:3px;accent-color:#ff6600;width:16px;height:16px;flex-shrink:0}
+.agree-row span{font-size:.82rem;color:#555;line-height:1.5}
+
+/* PARTICIPANT */
+#participant-screen{background:linear-gradient(145deg,#fff5f0,#fff);align-items:center;justify-content:center;padding:24px}
+.p-card{background:#fff;border-radius:20px;padding:36px 28px;max-width:480px;width:100%;border:1px solid #ffe0cc;box-shadow:0 8px 30px rgba(255,100,0,.08)}
+
+/* ADMIN */
+#admin-screen{background:#f7f7f7}
+.admin-nav{background:#fff;border-bottom:1px solid #efefef;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.nav-logo{font-size:1rem;font-weight:800;color:#ff6600}
+.nav-logo span{color:#222}
+.nav-sub{font-size:.65rem;color:#aaa}
+.nav-btns{display:flex;gap:6px;flex-wrap:wrap}
+.nav-btn{padding:6px 13px;border-radius:8px;border:none;cursor:pointer;font-size:.76rem;font-weight:600;text-align:center;line-height:1.4}
+.nav-btn.active{background:#ff6600;color:#fff}
+.nav-btn:not(.active){background:#f0f0f0;color:#555}
+.nav-btn:not(.active):hover{background:#ffe0cc;color:#ff6600}
+.nav-btn .vi{opacity:.75}
+.logout-btn{padding:6px 12px;background:#fff;color:#888;border:1px solid #e0e0e0;border-radius:8px;cursor:pointer;font-size:.74rem;line-height:1.4;text-align:center}
+.logout-btn:hover{border-color:#ff6600;color:#ff6600}
+.admin-body{padding:20px;max-width:960px;margin:0 auto}
+.tab{display:none}.tab.active{display:block}
+.card{background:#fff;border-radius:14px;padding:20px;margin-bottom:16px;border:1px solid #f0f0f0}
+.card-title{font-size:.87rem;font-weight:700;color:#1a1a1a;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #f5f5f5}
+.card-title .vi{font-size:.75em;color:#bbb}
+.a-label{display:block;font-size:.74rem;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.a-label .vi{text-transform:none;letter-spacing:0;font-size:.85em;color:#ccc}
+.a-inp{width:100%;padding:9px 12px;border:1.5px solid #e8e8e8;border-radius:8px;font-size:.86rem;outline:none;margin-bottom:11px;font-family:inherit}
+.a-inp:focus{border-color:#ff6600}
+.a-ta{width:100%;padding:9px 12px;border:1.5px solid #e8e8e8;border-radius:8px;font-size:.86rem;outline:none;margin-bottom:11px;font-family:inherit;resize:vertical;min-height:80px}
+.a-ta:focus{border-color:#ff6600}
+.btn-sm{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-size:.76rem;font-weight:600;margin-right:6px;margin-bottom:6px;line-height:1.4}
+.btn-sm .vi{font-size:.8em;opacity:.8}
+.b-orange{background:#ff6600;color:#fff}
+.b-green{background:#27ae60;color:#fff}
+.b-red{background:#e74c3c;color:#fff}
+.b-gray{background:#e8e8e8;color:#555}
+.b-dark{background:#1a1a1a;color:#fff}
+.mode-badge{padding:3px 11px;border-radius:20px;font-weight:700;font-size:.78rem;display:inline-block}
+.m-checkin{background:#fff3e0;color:#e65c00}
+.m-survey{background:#e8f5e9;color:#2e7d32}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:12px;padding:14px;border:1px solid #f0f0f0;text-align:center}
+.stat .n{font-size:1.8rem;font-weight:700;color:#ff6600}
+.stat .l{font-size:.69rem;color:#aaa;margin-top:3px;line-height:1.4}
+.stat .l .vi{font-size:.9em;color:#ccc}
+.tbl{width:100%;border-collapse:collapse;font-size:.81rem}
+.tbl th{background:#fafafa;padding:8px 11px;text-align:left;color:#888;font-weight:600;font-size:.71rem;border-bottom:1px solid #f0f0f0;line-height:1.4}
+.tbl th .vi{font-size:.85em;color:#ccc;font-weight:400}
+.tbl td{padding:8px 11px;border-bottom:1px solid #f8f8f8;vertical-align:middle}
+.tbl tr:hover td{background:#fffaf7}
+.b-in{background:#e8f5e9;color:#2e7d32;padding:2px 9px;border-radius:10px;font-size:.73rem;font-weight:600}
+.b-out{background:#f5f5f5;color:#aaa;padding:2px 9px;border-radius:10px;font-size:.73rem}
+.b-done{background:#e8f4ff;color:#1565c0;padding:2px 9px;border-radius:10px;font-size:.73rem;font-weight:600}
+.del{background:none;border:none;color:#ddd;cursor:pointer;font-size:.88rem;padding:2px 5px}
+.del:hover{color:#e74c3c}
+.drop-zone{border:2px dashed #ffe0cc;border-radius:10px;padding:18px;text-align:center;cursor:pointer;margin-bottom:12px}
+.drop-zone:hover{border-color:#ff6600;background:#fffaf7}
+.drop-zone .vi{color:#ccc}
+.msg{font-size:.79rem;margin-top:6px;min-height:16px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="screen active" id="home-screen">
+  <div class="home-card">
+    <div class="logo">AI<span>mpowerYou</span></div>
+    <div class="tagline">Empower you for the next AI leap</div>
+    <hr class="divider"/>
+    <div class="session-title">Session 1: Master the Art of AI Conversation</div>
+
+    <!-- Step 1: role -->
+    <div id="s-choose">
+      <button class="btn btn-orange" onclick="showStep('learner')">
+        Learner Login
+        <span class="vi" style="color:rgba(255,255,255,.75)">Đăng nhập học viên</span>
+      </button>
+      <button class="btn btn-dark" style="margin-top:8px" onclick="showStep('admin')">
+        Admin Login
+        <span class="vi" style="color:rgba(255,255,255,.6)">Đăng nhập quản trị</span>
+      </button>
+    </div>
+
+    <!-- Step 2a: learner -->
+    <div id="s-learner" style="display:none">
+      <input class="inp" id="domain-inp" type="text" placeholder="Domain ID (e.g. hanntn6)"/>
+      <label class="agree-row">
+        <input type="checkbox" id="agree-chk"/>
+        <span>
+          I agree to provide my information for training purposes.
+          <span class="vi">Tôi đồng ý cung cấp thông tin cho mục đích đào tạo.</span>
+        </span>
+      </label>
+      <button class="btn btn-orange" style="margin-top:14px" onclick="handleLearnerContinue()">
+        Continue
+        <span class="vi" style="color:rgba(255,255,255,.75)">Tiếp tục</span>
+      </button>
+      <div class="err" id="learner-err"></div>
+      <button class="back-btn" onclick="showStep('choose')">← Back <span class="vi">Quay lại</span></button>
+    </div>
+
+    <!-- Step 2b: admin -->
+    <div id="s-admin" style="display:none">
+      <input class="inp" id="admin-pw-inp" type="password" placeholder="Password"/>
+      <button class="btn btn-dark" style="margin-top:10px" onclick="handleAdminLogin()">
+        Login
+        <span class="vi" style="color:rgba(255,255,255,.6)">Đăng nhập</span>
+      </button>
+      <div class="err" id="admin-err"></div>
+      <button class="back-btn" onclick="showStep('choose')">← Back <span class="vi">Quay lại</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PARTICIPANT ═══════════════ -->
+<div class="screen" id="participant-screen">
+  <div class="p-card" id="p-card" style="margin:auto"></div>
+</div>
+
+<!-- ═══════════════ ADMIN ═══════════════ -->
+<div class="screen" id="admin-screen">
+  <div class="admin-nav">
+    <div>
+      <div class="nav-logo">AI<span>mpowerYou</span></div>
+      <div class="nav-sub">Training Room — Admin</div>
+    </div>
+    <div class="nav-btns">
+      <button class="nav-btn active" onclick="showTab('setup',this)">Setup<span class="vi">Cài đặt</span></button>
+      <button class="nav-btn" onclick="showTab('participants',this)">Participants<span class="vi">Học viên</span></button>
+      <button class="nav-btn" onclick="showTab('dashboard',this)">Dashboard<span class="vi">Tổng quan</span></button>
+      <button class="nav-btn" onclick="showTab('responses',this)">Responses<span class="vi">Phản hồi</span></button>
+    </div>
+    <button class="logout-btn" onclick="adminLogout()">← Logout<span class="vi">Đăng xuất</span></button>
+  </div>
+  <div class="admin-body">
+
+    <!-- SETUP -->
+    <div class="tab active" id="tab-setup">
+      <div class="card">
+        <div class="card-title">📜 Ground Rules <span class="vi">Nội quy buổi học</span></div>
+        <label class="a-label">One rule per line <span class="vi">Mỗi dòng một nội quy</span></label>
+        <textarea class="a-ta" id="rules-ta" rows="6"></textarea>
+        <button class="btn-sm b-orange" onclick="saveRules()">💾 Save <span class="vi">Lưu</span></button>
+      </div>
+      <div class="card">
+        <div class="card-title">🔘 Session Mode <span class="vi">Chế độ buổi học</span></div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+          <span style="font-size:.85rem;color:#555">Current: <span class="mode-badge m-checkin" id="mode-badge">Check-in</span><span class="vi">Hiện tại</span></span>
+          <button class="btn-sm b-dark" id="mode-btn" onclick="toggleMode()"></button>
+        </div>
+        <hr style="border:none;border-top:1px solid #f5f5f5;margin:10px 0"/>
+        <button class="btn-sm b-red" onclick="resetSession()">🔄 Reset Session Data <span class="vi">Xóa dữ liệu buổi học</span></button>
+        <p style="font-size:.72rem;color:#bbb;margin-top:6px">Clears check-ins and surveys. Participant list is kept.<span class="vi">Xóa điểm danh và khảo sát. Danh sách học viên được giữ lại.</span></p>
+      </div>
+    </div>
+
+    <!-- PARTICIPANTS -->
+    <div class="tab" id="tab-participants">
+      <div class="card">
+        <div class="card-title">📥 Import Participants <span class="vi">Nhập danh sách học viên</span></div>
+        <p style="font-size:.79rem;color:#888;margin-bottom:2px">CSV columns: <strong>Domain, Group</strong></p>
+        <p style="font-size:.74rem;color:#ccc;margin-bottom:12px">Cột CSV: Domain, Nhóm</p>
+        <div class="drop-zone" onclick="document.getElementById('csv-inp').click()">
+          <div style="font-size:1.3rem">📂</div>
+          <p style="font-size:.82rem;color:#aaa;margin-top:4px">Click to upload CSV <span class="vi">Nhấn để tải lên file CSV</span></p>
+          <input type="file" id="csv-inp" accept=".csv" style="display:none" onchange="importCSV(event)"/>
+        </div>
+        <button class="btn-sm b-gray" onclick="dlTemplate()">⬇ Download Template <span class="vi">Tải mẫu CSV</span></button>
+        <hr style="border:none;border-top:1px solid #f5f5f5;margin:14px 0"/>
+        <div class="card-title" style="border:none;padding:0;margin-bottom:6px;font-size:.83rem">✏️ Add Manually <span class="vi">Thêm thủ công</span></div>
+        <p style="font-size:.77rem;color:#888;margin-bottom:2px">One per line: <strong>Domain, Group</strong></p>
+        <p style="font-size:.72rem;color:#ccc;margin-bottom:8px">Mỗi dòng: Domain, Nhóm</p>
+        <textarea class="a-ta" id="bulk-ta" rows="4" placeholder="hanntn6, 1&#10;thitb2, 2"></textarea>
+        <button class="btn-sm b-orange" onclick="bulkAdd()">➕ Add <span class="vi">Thêm</span></button>
+        <button class="btn-sm b-red" onclick="clearAll()">🗑 Clear All <span class="vi">Xóa tất cả</span></button>
+        <div class="msg" id="import-msg"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">👥 Participant List (<span id="p-count">0</span>) <span class="vi">Danh sách học viên</span></div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>Domain</th><th>Group <span class="vi">Nhóm</span></th><th>Check-in</th><th>Survey <span class="vi">Khảo sát</span></th><th></th></tr></thead>
+            <tbody id="p-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="tab" id="tab-dashboard">
+      <div class="stat-grid">
+        <div class="stat"><div class="n" id="st-total">0</div><div class="l">Participants<span class="vi">Học viên</span></div></div>
+        <div class="stat"><div class="n" id="st-ci">0</div><div class="l">Checked In<span class="vi">Đã điểm danh</span></div></div>
+        <div class="stat"><div class="n" id="st-sv">0</div><div class="l">Survey Done<span class="vi">Đã khảo sát</span></div></div>
+        <div class="stat"><div class="n" id="st-nps">—</div><div class="l">Avg Recommend<span class="vi">NPS trung bình</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 Participant Status <span class="vi">Trạng thái học viên</span></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn-sm b-gray" onclick="setFilter('all',this)">All <span class="vi">Tất cả</span></button>
+          <button class="btn-sm b-gray" onclick="setFilter('in',this)">Checked In <span class="vi">Đã điểm danh</span></button>
+          <button class="btn-sm b-gray" onclick="setFilter('out',this)">Not Checked <span class="vi">Chưa điểm danh</span></button>
+          <button class="btn-sm b-gray" onclick="setFilter('done',this)">Survey Done <span class="vi">Đã khảo sát</span></button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>Domain</th><th>Group <span class="vi">Nhóm</span></th><th>Check-in</th><th>Time <span class="vi">Thời gian</span></th><th>Survey <span class="vi">Khảo sát</span></th></tr></thead>
+            <tbody id="dash-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px"><button class="btn-sm b-green" onclick="dlCSV('checkin')">⬇ Download Check-in CSV</button></div>
+      </div>
+    </div>
+
+    <!-- RESPONSES -->
+    <div class="tab" id="tab-responses">
+      <div class="card">
+        <div class="card-title">📝 Survey Responses <span class="vi">Kết quả khảo sát</span></div>
+        <button class="btn-sm b-green" onclick="dlCSV('survey')" style="margin-bottom:14px">⬇ Download CSV</button>
+        <div id="resp-list"><p style="color:#bbb;font-size:.85rem">No responses yet.<span class="vi">Chưa có phản hồi.</span></p></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const PW  = "L\x26DCorp2026";
+const KEY = "aiy_v1";
+
+let S = {
+  rules: "Be active and participate in all activities\nTích cực tham gia các hoạt động\nLimit phone and laptop use to training-related tasks only\nHạn chế dùng điện thoại, máy tính cho mục đích khác\nRespect your fellow learners and trainers\nTôn trọng học viên và giảng viên\nBe on time when returning from breaks\nĐúng giờ sau giờ nghỉ\nKeep an open mind and embrace learning\nCởi mở và sẵn sàng học hỏi",
+  participants: [],
+  checkins: [],
+  surveys: [],
+  mode: "checkin"
+};
+let dashFilter = "all";
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    const r = localStorage.getItem(KEY);
+    if(r){
+      const d = JSON.parse(r);
+      if(d.rules) S.rules = d.rules;
+      if(Array.isArray(d.participants)) S.participants = d.participants;
+      if(Array.isArray(d.checkins))    S.checkins     = d.checkins;
+      if(Array.isArray(d.surveys))     S.surveys      = d.surveys;
+      if(d.mode) S.mode = d.mode;
+    }
+  }catch(e){}
+}
+load();
+
+/* ── SCREENS ── */
+function goScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* ── HOME STEPS ── */
+function showStep(step){
+  document.getElementById("s-choose").style.display  = "none";
+  document.getElementById("s-learner").style.display = "none";
+  document.getElementById("s-admin").style.display   = "none";
+  document.getElementById("s-"+step).style.display   = "block";
+  if(step === "learner"){
+    document.getElementById("domain-inp").value = "";
+    document.getElementById("agree-chk").checked = false;
+    document.getElementById("learner-err").textContent = "";
+    document.getElementById("domain-inp").focus();
+  }
+  if(step === "admin"){
+    document.getElementById("admin-pw-inp").value = "";
+    document.getElementById("admin-err").textContent = "";
+    document.getElementById("admin-pw-inp").focus();
+  }
+}
+
+/* ── LEARNER CONTINUE ── */
+function handleLearnerContinue(){
+  const domain  = document.getElementById("domain-inp").value.trim();
+  const agreed  = document.getElementById("agree-chk").checked;
+  const errEl   = document.getElementById("learner-err");
+  errEl.textContent = "";
+
+  if(!domain){
+    errEl.textContent = "Please enter your Domain ID.";
+    return;
+  }
+  if(!agreed){
+    errEl.textContent = "Please tick the checkbox to agree. Vui lòng tích vào ô đồng ý.";
+    return;
+  }
+
+  const d = domain.toLowerCase();
+  const p = S.participants.find(px => px.domain.toLowerCase() === d);
+  if(!p){
+    errEl.textContent = "Domain ID not found. Không tìm thấy Domain ID.";
+    return;
+  }
+
+  goScreen("participant-screen");
+
+  if(S.mode === "survey"){
+    if(S.surveys.find(s => s.domain.toLowerCase() === d)){
+      renderAlreadySubmitted();
+    } else {
+      renderSurveyForm(p);
+    }
+  } else {
+    if(p.checkedIn){
+      renderAlreadyCheckedIn(p);
+    } else {
+      p.checkedIn    = true;
+      p.checkinTime  = new Date().toLocaleString();
+      S.checkins.push({ domain: p.domain, group: p.group, time: p.checkinTime });
+      save();
+      renderWelcome(p);
+    }
+  }
+}
+
+/* ── ADMIN LOGIN ── */
+function handleAdminLogin(){
+  const pw = document.getElementById("admin-pw-inp").value;
+  if(pw === PW){
+    goScreen("admin-screen");
+    loadAdminUI();
+  } else {
+    document.getElementById("admin-err").textContent = "Incorrect password. Sai mật khẩu.";
+  }
+}
+function adminLogout(){ goScreen("home-screen"); showStep("choose"); }
+
+/* ── ADMIN TABS ── */
+function showTab(t, btn){
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("active"));
+  document.getElementById("tab-"+t).classList.add("active");
+  btn.classList.add("active");
+  if(t === "dashboard")  renderDashboard();
+  if(t === "responses")  renderResponses();
+  if(t === "participants") renderPTable();
+}
+function loadAdminUI(){
+  document.getElementById("rules-ta").value = S.rules;
+  updateModeBadge();
+  renderPTable();
+}
+
+/* ── SETUP ── */
+function saveRules(){
+  S.rules = document.getElementById("rules-ta").value.trim();
+  save(); showMsg("import-msg","Saved. Đã lưu.","#27ae60");
+}
+function updateModeBadge(){
+  const b   = document.getElementById("mode-badge");
+  const btn = document.getElementById("mode-btn");
+  if(S.mode === "checkin"){
+    b.textContent = "Check-in"; b.className = "mode-badge m-checkin";
+    btn.innerHTML = 'Switch to Survey Mode<span class="vi" style="color:rgba(255,255,255,.7)">Chuyển sang Khảo sát</span>';
+  } else {
+    b.textContent = "Survey"; b.className = "mode-badge m-survey";
+    btn.innerHTML = 'Switch to Check-in Mode<span class="vi" style="color:rgba(255,255,255,.7)">Chuyển sang Điểm danh</span>';
+  }
+}
+function toggleMode(){ S.mode = S.mode==="checkin"?"survey":"checkin"; updateModeBadge(); save(); }
+function resetSession(){
+  if(!confirm("Reset all check-in and survey data?\nXóa toàn bộ dữ liệu điểm danh và khảo sát?")) return;
+  S.participants.forEach(p=>{ p.checkedIn=false; p.checkinTime=""; p.surveyDone=false; });
+  S.checkins=[]; S.surveys=[]; S.mode="checkin";
+  updateModeBadge(); save(); renderPTable();
+  alert("Reset done. Đã xóa dữ liệu.");
+}
+
+/* ── PARTICIPANTS ── */
+function bulkAdd(){
+  const lines = document.getElementById("bulk-ta").value.trim().split("\n");
+  let added = 0;
+  lines.forEach(line => {
+    const [domain, group] = line.split(",").map(s=>s.trim());
+    if(domain && group && !S.participants.find(p=>p.domain.toLowerCase()===domain.toLowerCase())){
+      S.participants.push({ domain, group, checkedIn:false, checkinTime:"", surveyDone:false });
+      added++;
+    }
+  });
+  save(); renderPTable();
+  document.getElementById("bulk-ta").value = "";
+  showMsg("import-msg", `${added} added. Đã thêm ${added}.`, "#27ae60");
+}
+function importCSV(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const lines = ev.target.result.trim().split("\n");
+    const start = lines[0].toLowerCase().includes("domain") ? 1 : 0;
+    let added=0, skipped=0;
+    lines.slice(start).forEach(line=>{
+      const [domain, group] = line.split(",").map(s=>s.trim().replace(/^"|"$/g,""));
+      if(domain && group){
+        if(!S.participants.find(p=>p.domain.toLowerCase()===domain.toLowerCase())){
+          S.participants.push({ domain, group, checkedIn:false, checkinTime:"", surveyDone:false });
+          added++;
+        } else skipped++;
+      }
+    });
+    save(); renderPTable();
+    showMsg("import-msg", `${added} added, ${skipped} skipped. Đã thêm ${added}, bỏ qua ${skipped}.`, "#27ae60");
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+}
+function dlTemplate(){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFFDomain,Group\nhanntn6,1\nthitb2,2"],{type:"text/csv;charset=utf-8;"}));
+  a.download="participants_template.csv"; a.style.display="none";
+  document.body.appendChild(a); a.click(); setTimeout(()=>document.body.removeChild(a),500);
+}
+function clearAll(){
+  if(!confirm("Remove all participants?\nXóa toàn bộ danh sách?")) return;
+  S.participants=[]; save(); renderPTable();
+}
+function delP(i){ S.participants.splice(i,1); save(); renderPTable(); }
+function renderPTable(){
+  document.getElementById("p-count").textContent = S.participants.length;
+  document.getElementById("p-tbody").innerHTML = S.participants.length
+    ? S.participants.map((p,i)=>`<tr>
+        <td style="color:#bbb">${i+1}</td>
+        <td>${esc(p.domain)}</td>
+        <td>Group ${esc(p.group)}</td>
+        <td>${p.checkedIn?'<span class="b-in">✓ Checked in</span>':'<span class="b-out">Pending</span>'}</td>
+        <td>${p.surveyDone?'<span class="b-done">✓ Done</span>':'<span class="b-out">—</span>'}</td>
+        <td><button class="del" onclick="delP(${i})">✕</button></td>
+      </tr>`).join("")
+    : `<tr><td colspan="6" style="color:#bbb;text-align:center;padding:16px">No participants yet.<span class="vi">Chưa có học viên.</span></td></tr>`;
+}
+
+/* ── DASHBOARD ── */
+function setFilter(f, btn){
+  dashFilter = f;
+  document.querySelectorAll("#tab-dashboard .btn-sm").forEach(b=>{ b.style.background=""; b.style.color=""; });
+  btn.style.background="#ff6600"; btn.style.color="#fff";
+  renderDashboard();
+}
+function renderDashboard(){
+  document.getElementById("st-total").textContent = S.participants.length;
+  document.getElementById("st-ci").textContent    = S.checkins.length;
+  document.getElementById("st-sv").textContent    = S.surveys.length;
+  const ns = S.surveys.map(s=>s.q6).filter(Boolean);
+  document.getElementById("st-nps").textContent   = ns.length ? (ns.reduce((a,b)=>a+b,0)/ns.length).toFixed(1) : "—";
+  let rows = S.participants;
+  if(dashFilter==="in")   rows = rows.filter(p=>p.checkedIn);
+  if(dashFilter==="out")  rows = rows.filter(p=>!p.checkedIn);
+  if(dashFilter==="done") rows = rows.filter(p=>p.surveyDone);
+  document.getElementById("dash-tbody").innerHTML = rows.length
+    ? rows.map(p=>`<tr>
+        <td>${esc(p.domain)}</td>
+        <td>Group ${esc(p.group)}</td>
+        <td>${p.checkedIn?'<span class="b-in">✓ Yes</span>':'<span class="b-out">No</span>'}</td>
+        <td style="color:#aaa;font-size:.79rem">${p.checkinTime||"—"}</td>
+        <td>${p.surveyDone?'<span class="b-done">✓ Done</span>':'<span class="b-out">—</span>'}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="5" style="color:#bbb;text-align:center;padding:16px">No data.<span class="vi">Không có dữ liệu.</span></td></tr>`;
+}
+
+/* ── RESPONSES ── */
+function renderResponses(){
+  const el = document.getElementById("resp-list");
+  if(!S.surveys.length){ el.innerHTML=`<p style="color:#bbb;font-size:.85rem">No responses yet.<span class="vi">Chưa có phản hồi.</span></p>`; return; }
+  const qH = ["Content relevance","Objectives clarity","Trainer professionalism","Trainer delivery","Materials","Recommend"];
+  el.innerHTML = `<div style="overflow-x:auto"><table class="tbl">
+    <thead><tr><th>#</th><th>Domain</th><th>Group</th>${qH.map(q=>`<th>${q}</th>`).join("")}<th>Suggestions<span class="vi">Góp ý</span></th><th>Time<span class="vi">Thời gian</span></th></tr></thead>
+    <tbody>${S.surveys.map((s,i)=>`<tr>
+      <td style="color:#bbb">${i+1}</td>
+      <td>${esc(s.domain)}</td><td>Group ${esc(s.group)}</td>
+      ${["q1","q2","q3","q4","q5","q6"].map(q=>`<td style="text-align:center;font-weight:600;color:#ff6600">${s[q]}</td>`).join("")}
+      <td style="color:#555;font-size:.79rem">${s.open?esc(s.open):'<span style="color:#ddd">—</span>'}</td>
+      <td style="color:#aaa;font-size:.76rem;white-space:nowrap">${esc(s.time)}</td>
+    </tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
+/* ── CSV DOWNLOAD ── */
+function dlCSV(type){
+  let rows, fn;
+  if(type==="checkin"){
+    fn="checkins_"+ds()+".csv";
+    rows=[["Domain","Group","Check-in Time"],...S.checkins.map(c=>[c.domain,"Group "+c.group,c.time])];
+  } else {
+    fn="survey_"+ds()+".csv";
+    const qH=["Content relevance","Objectives clarity","Trainer professionalism","Trainer delivery","Materials","Recommend"];
+    rows=[["Domain","Group",...qH,"Suggestions","Time"],...S.surveys.map(s=>[s.domain,"Group "+s.group,s.q1,s.q2,s.q3,s.q4,s.q5,s.q6,s.open||"",s.time])];
+  }
+  const csv="\uFEFF"+rows.map(r=>r.map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+  a.download=fn; a.style.display="none";
+  document.body.appendChild(a); a.click(); setTimeout(()=>document.body.removeChild(a),500);
+}
+
+/* ═══════════════ PARTICIPANT RENDERS ═══════════════ */
+function renderWelcome(p){
+  document.getElementById("p-card").innerHTML=`
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:1.1rem;font-weight:800;color:#ff6600">AI<span style="color:#222">mpowerYou</span></div>
+    </div>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="width:54px;height:54px;border-radius:50%;background:#fff3e0;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 10px">👋</div>
+      <h2 style="font-size:1.05rem;color:#1a1a1a">Welcome!</h2>
+      <p style="font-size:.78rem;color:#ccc;margin-top:2px">Chào mừng!</p>
+      <p style="color:#888;font-size:.84rem;margin-top:8px">We're glad you're here.</p>
+      <p style="color:#ccc;font-size:.76rem;margin-top:2px">Rất vui được gặp bạn!</p>
+    </div>
+    <div style="background:#fff8f5;border-radius:10px;padding:14px;margin:12px 0;font-size:.86rem;color:#444;border:1px solid #ffe0cc;line-height:1.9">
+      <div>📋 Session 1: Master the Art of AI Conversation</div>
+      <div>👥 Your Group: <strong style="color:#ff6600">Group ${esc(p.group)}</strong>
+        <div style="font-size:.74rem;color:#ccc">Nhóm của bạn</div>
+      </div>
+    </div>
+    <div style="background:#fffaf5;border-left:3px solid #ff6600;border-radius:0 8px 8px 0;padding:14px;margin-top:10px">
+      <div style="font-size:.76rem;font-weight:700;color:#e65c00;text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px">📌 Ground Rules</div>
+      <div style="font-size:.7rem;color:#f5a87a;margin-bottom:8px">Nội quy</div>
+      <ul style="padding-left:18px;font-size:.82rem;color:#555;line-height:2">
+        ${(()=>{
+        const lines = S.rules.split("\n").filter(l=>l.trim());
+        const items = [];
+        for(let i=0;i<lines.length;i+=2){
+          const en = lines[i];
+          const vi = lines[i+1]||"";
+          items.push(`<li>${esc(en)}${vi?`<div style="font-size:.76rem;color:#ccc;font-style:italic;margin-top:1px">${esc(vi)}</div>`:""}</li>`);
+        }
+        return items.join("");
+      })()}
+      </ul>
+    </div>
+    <button style="width:100%;padding:11px;background:#1a1a1a;color:#fff;border:none;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:16px;line-height:1.5" onclick="closePScreen()">
+      All done ✓ <span style="display:block;font-size:.76rem;opacity:.7">Hoàn tất</span>
+    </button>`;
+}
+
+function renderAlreadyCheckedIn(p){
+  document.getElementById("p-card").innerHTML=`
+    <div style="text-align:center;padding:16px 0">
+      <div style="font-size:1.8rem;margin-bottom:8px">✅</div>
+      <h2 style="color:#1a1a1a;font-size:1.05rem">Already Checked In</h2>
+      <p style="color:#ccc;font-size:.76rem;margin-top:3px">Đã điểm danh</p>
+      <p style="color:#888;font-size:.85rem;margin:10px 0 4px">You're all set!</p>
+      <p style="color:#ccc;font-size:.76rem;margin-bottom:14px">Bạn đã hoàn tất điểm danh!</p>
+      <div style="background:#fff8f5;border-radius:10px;padding:13px;font-size:.88rem;border:1px solid #ffe0cc">
+        👥 Your Group: <strong style="color:#ff6600">Group ${esc(p.group)}</strong>
+        <div style="font-size:.74rem;color:#ccc;margin-top:2px">Nhóm của bạn</div>
+      </div>
+      <button style="width:100%;padding:11px;background:#1a1a1a;color:#fff;border:none;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:16px;line-height:1.5" onclick="closePScreen()">
+        Close <span style="display:block;font-size:.76rem;opacity:.7">Đóng</span>
+      </button>
+    </div>`;
+}
+
+function renderAlreadySubmitted(){
+  document.getElementById("p-card").innerHTML=`
+    <div style="text-align:center;padding:16px 0">
+      <div style="font-size:1.8rem;margin-bottom:8px">✅</div>
+      <h2 style="color:#1a1a1a;font-size:1.05rem">Already Submitted</h2>
+      <p style="color:#ccc;font-size:.76rem;margin-top:3px">Đã gửi</p>
+      <p style="color:#888;font-size:.85rem;margin:10px 0 4px">Your feedback is recorded.</p>
+      <p style="color:#ccc;font-size:.76rem">Phản hồi của bạn đã được ghi nhận.</p>
+      <button style="width:100%;padding:11px;background:#1a1a1a;color:#fff;border:none;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:20px;line-height:1.5" onclick="closePScreen()">
+        Close <span style="display:block;font-size:.76rem;opacity:.7">Đóng</span>
+      </button>
+    </div>`;
+}
+
+const SURVEY_Qs=[
+  {id:"q1",en:"The training content was related to my daily work.",vi:"Nội dung đào tạo liên quan đến công việc hàng ngày của tôi."},
+  {id:"q2",en:"The training objectives were explained and demonstrated clearly in the session.",vi:"Mục tiêu đào tạo được giải thích và minh họa rõ ràng trong buổi học."},
+  {id:"q3",en:"The trainer was professional and approachable.",vi:"Giảng viên chuyên nghiệp và dễ gần."},
+  {id:"q4",en:"The trainer delivered the training content and activities in an understandable and engaging way.",vi:"Giảng viên truyền đạt nội dung và hoạt động một cách dễ hiểu và thu hút."},
+  {id:"q5",en:"Training materials and stationery were well-prepared.",vi:"Tài liệu và dụng cụ học tập được chuẩn bị tốt."},
+  {id:"q6",en:"I am likely to recommend this training to other colleagues.",vi:"Tôi sẵn sàng giới thiệu khóa đào tạo này cho đồng nghiệp khác."}
+];
+const npsVals={};
+
+function renderSurveyForm(p){
+  SURVEY_Qs.forEach(q=>npsVals[q.id]=0);
+  document.getElementById("p-card").innerHTML=`
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:1.1rem;font-weight:800;color:#ff6600">AI<span style="color:#222">mpowerYou</span></div>
+      <div style="margin-top:12px;padding:14px;background:linear-gradient(135deg,#fff5ee,#fff9f5);border-radius:12px;border:1px solid #ffe0cc">
+        <div style="font-size:1rem;font-weight:700;color:#e65c00;margin-bottom:2px">Your feedback matters 💬</div>
+        <div style="font-size:.76rem;color:#f5a87a;margin-bottom:8px">Ý kiến của bạn rất quan trọng</div>
+        <p style="color:#666;font-size:.8rem;line-height:1.7">Thank you for joining <strong>Session 1: Master the Art of AI Conversation</strong>. Please spare 3–5 minutes completing this survey. We look forward to your feedback!</p>
+        <p style="color:#bbb;font-size:.76rem;line-height:1.7;margin-top:5px">Cảm ơn bạn đã tham gia <strong>Session 1: Master the Art of AI Conversation</strong>. Hãy dành 3–5 phút hoàn thành khảo sát. Chúng tôi rất mong nhận được phản hồi của bạn!</p>
+      </div>
+    </div>
+    <div style="font-size:.72rem;color:#aaa;margin-bottom:14px;padding:8px 11px;background:#f9f9f9;border-radius:8px;line-height:1.7">
+      <strong>1</strong> = Strongly Disagree &nbsp;·&nbsp; <strong>10</strong> = Strongly Agree
+      <div style="font-size:.88em;color:#ccc;margin-top:1px">1 = Hoàn toàn không đồng ý &nbsp;·&nbsp; 10 = Hoàn toàn đồng ý</div>
+    </div>
+    ${SURVEY_Qs.map((q,i)=>`
+      <div style="margin-bottom:14px;padding:11px;background:#fafafa;border-radius:10px;border:1px solid #f0f0f0">
+        <div style="font-size:.83rem;color:#333;font-weight:500;margin-bottom:2px;line-height:1.5">${i+1}. ${q.en} <span style="color:#e74c3c">*</span></div>
+        <div style="font-size:.74rem;color:#ccc;margin-bottom:9px;font-style:italic">${q.vi}</div>
+        <div style="display:flex;gap:3px;flex-wrap:wrap" id="nps-${q.id}">
+          ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button style="flex:1;min-width:24px;padding:6px 2px;border:1.5px solid #e8e8e8;border-radius:7px;background:#fff;cursor:pointer;font-size:.78rem;font-weight:600" onclick="pickNPS('${q.id}',${n},this)" data-v="${n}">${n}</button>`).join("")}
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.64rem;color:#ddd;margin-top:4px;padding:0 2px"><span>Strongly Disagree</span><span>Strongly Agree</span></div>
+      </div>`).join("")}
+    <div style="font-size:.82rem;font-weight:600;color:#444;margin-bottom:3px">💬 Do you have any suggestions for upcoming sessions?</div>
+    <div style="font-size:.76rem;color:#ccc;margin-bottom:8px">Bạn có góp ý nào cho các buổi học tiếp theo không?</div>
+    <textarea id="open-ta" style="width:100%;padding:10px;border:1.5px solid #e8e8e8;border-radius:8px;font-size:.85rem;resize:vertical;min-height:76px;outline:none;font-family:inherit" placeholder="Your thoughts... Ý kiến của bạn..."></textarea>
+    <button style="width:100%;padding:12px;border:none;border-radius:10px;font-size:.9rem;font-weight:600;cursor:pointer;margin-top:10px;background:linear-gradient(135deg,#ff6600,#ff9900);color:#fff;line-height:1.5" onclick="submitSurvey('${p.domain}','${esc(p.group)}')">
+      Submit Feedback <span style="display:block;font-size:.76rem;opacity:.8">Gửi phản hồi</span>
+    </button>
+    <div style="color:#e74c3c;font-size:.81rem;margin-top:6px;min-height:16px" id="s-err"></div>`;
+}
+
+function pickNPS(id, val){
+  npsVals[id] = val;
+  document.querySelectorAll(`#nps-${id} button`).forEach(b=>{
+    const v = +b.dataset.v;
+    b.style.background   = v===val?"#ff6600":"#fff";
+    b.style.color        = v===val?"#fff":"#222";
+    b.style.borderColor  = v===val?"#ff6600":"#e8e8e8";
+  });
+}
+
+function submitSurvey(domain, group){
+  const errEl = document.getElementById("s-err");
+  if(SURVEY_Qs.some(q=>!npsVals[q.id])){ errEl.textContent="Please answer all rating questions. Vui lòng trả lời đủ các câu hỏi."; return; }
+  const p = S.participants.find(px=>px.domain.toLowerCase()===domain.toLowerCase());
+  if(p) p.surveyDone = true;
+  const entry = { domain, group, time: new Date().toLocaleString(), open: document.getElementById("open-ta").value.trim() };
+  SURVEY_Qs.forEach(q=>{ entry[q.id]=npsVals[q.id]; });
+  S.surveys.push(entry); save();
+  document.getElementById("p-card").innerHTML=`
+    <div style="text-align:center;padding:24px 0">
+      <div style="font-size:1.1rem;font-weight:800;color:#ff6600;margin-bottom:18px">AI<span style="color:#222">mpowerYou</span></div>
+      <div style="width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#ff6600,#ff9900);display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 14px">🙏</div>
+      <h2 style="color:#1a1a1a;font-size:1.1rem;margin-bottom:3px">Thank You!</h2>
+      <p style="color:#ccc;font-size:.78rem;margin-bottom:12px">Cảm ơn bạn!</p>
+      <p style="color:#888;font-size:.84rem;line-height:1.7;max-width:300px;margin:0 auto">Your feedback has been recorded and will help us improve future sessions.</p>
+      <p style="color:#ccc;font-size:.78rem;line-height:1.7;max-width:300px;margin:6px auto 0">Phản hồi của bạn đã được ghi nhận và sẽ giúp chúng tôi cải thiện các buổi học tiếp theo.</p>
+      <div style="margin-top:18px;padding:11px;background:#fff5ee;border-radius:10px;border:1px solid #ffe0cc;line-height:1.7">
+        <div style="font-size:.82rem;color:#e65c00;font-weight:600">🎓 Keep learning and growing with AImpowerYou!</div>
+        <div style="font-size:.74rem;color:#f5a87a;margin-top:2px">Tiếp tục học hỏi và phát triển cùng AImpowerYou!</div>
+      </div>
+      <button style="width:100%;padding:11px;background:#1a1a1a;color:#fff;border:none;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;margin-top:16px;line-height:1.5" onclick="closePScreen()">
+        Close <span style="display:block;font-size:.76rem;opacity:.7">Đóng</span>
+      </button>
+    </div>`;
+}
+
+function closePScreen(){
+  document.getElementById("p-card").innerHTML=`
+    <div style="text-align:center;padding:20px 0">
+      <div style="font-size:2rem;margin-bottom:10px">✅</div>
+      <h2 style="color:#1a1a1a;font-size:1.05rem">You're all set!</h2>
+      <p style="color:#ccc;font-size:.76rem;margin-top:3px">Hoàn tất!</p>
+      <p style="color:#aaa;font-size:.84rem;margin-top:10px">You may close this window now.</p>
+      <p style="color:#ccc;font-size:.76rem;margin-top:3px">Bạn có thể đóng cửa sổ này.</p>
+    </div>`;
+}
+
+/* ── UTILS ── */
+function showMsg(id,msg,color){ const el=document.getElementById(id); if(!el)return; el.textContent=msg; el.style.color=color; setTimeout(()=>{el.textContent="";},4000); }
+function ds(){ return new Date().toISOString().slice(0,10); }
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+</script>
+</body>
+</html>
